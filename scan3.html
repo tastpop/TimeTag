@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>วันหมดอายุ</title>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600&family=Sarabun:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Sarabun', 'Prompt', sans-serif;
+        }
+
+        body {
+            background-color: #f5f5f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 15px;
+        }
+
+        .app-container {
+            background-color: white;
+            border-radius: 20px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 380px;
+            height: 700px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .header {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            background-color: #fff;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .header-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #4A90E2;
+        }
+
+        .filter-section {
+            padding: 15px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .title-expiry {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+            text-align: left;
+        }
+
+        .filter-dropdown {
+            width: auto;
+            max-width: 150px;
+            padding: 8px 30px 8px 12px;
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 14px;
+            background-color: #fff;
+            color: #333;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23333' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 10px center;
+            cursor: pointer;
+        }
+
+        .content {
+            flex: 1;
+            padding: 10px 20px;
+            overflow-y: auto;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .summary-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 0 5px;
+        }
+
+        .summary-text {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .expired-text {
+            font-size: 14px;
+            color: #e74c3c;
+        }
+
+        .item-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            padding-bottom: 80px;
+        }
+
+        .item-card {
+            background-color: #fff;
+            border-radius: 15px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .item-header {
+            padding: 12px 15px;
+            display: flex;
+            align-items: center;
+            background-color: #fafafa;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .item-title {
+            font-size: 13px;
+            color: #666;
+            flex: 1;
+        }
+
+        .delete-btn {
+            color: #e74c3c;
+            font-size: 13px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            text-decoration: none;
+            white-space: nowrap;
+            margin-left: 10px;
+        }
+
+        .item-body {
+            display: flex;
+            padding: 15px;
+        }
+
+        .expiry-badge {
+            width: 80px;
+            min-width: 80px;
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            margin-right: 15px;
+        }
+
+        .expiry-badge.blue {
+            background: linear-gradient(135deg, #27ae60, #229954);
+        }
+
+        .badge-label {
+            font-size: 12px;
+            margin-bottom: 5px;
+        }
+
+        .badge-day {
+            font-size: 28px;
+            font-weight: 600;
+            font-family: 'Prompt', sans-serif;
+        }
+
+        .item-details {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .item-detail-row {
+            display: flex;
+            font-size: 13px;
+            margin-bottom: 8px;
+            align-items: flex-start;
+        }
+
+        .item-detail-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .detail-label {
+            color: #666;
+            min-width: 80px;
+        }
+
+        .detail-value {
+            color: #333;
+            flex: 1;
+            word-break: break-word;
+        }
+
+        .expiry-info-section {
+            background-color: #fafafa;
+            border-radius: 8px;
+            padding: 10px;
+            margin-top: 10px;
+        }
+
+        .expiry-date {
+            text-align: center;
+            margin-bottom: 8px;
+        }
+
+        .expiry-date-label {
+            font-size: 11px;
+            color: #666;
+            margin-bottom: 3px;
+        }
+
+        .expiry-date-value {
+            font-size: 20px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .expiry-divider {
+            height: 1px;
+            background: linear-gradient(to right, transparent, #ddd, transparent);
+            margin: 8px 0;
+        }
+
+        .expiry-time {
+            text-align: center;
+        }
+
+        .expiry-time-label {
+            font-size: 11px;
+            color: #666;
+        }
+
+        .expiry-time-value {
+            font-size: 20px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .bottom-nav {
+            display: flex;
+            justify-content: space-around;
+            background-color: #fff;
+            padding: 15px 20px;
+            border-top: 1px solid #f0f0f0;
+            margin: 0;
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            z-index: 10;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            transition: transform 0.2s;
+            color: #666;
+            text-decoration: none;
+        }
+        
+        .nav-item:hover {
+            transform: scale(1.05);
+        }
+
+        .nav-item.active {
+            color: #007AFF;
+        }
+
+        .nav-icon {
+            width: 28px;
+            height: 28px;
+            font-size: 24px;
+            margin-bottom: 4px;
+        }
+
+        .nav-label {
+            font-size: 11px;
+            font-weight: 500;
+        }
+
+        @media only screen and (max-width: 480px) {
+            .app-container {
+                margin: 0 auto;
+                width: 100%;
+                max-width: 100%;
+                height: 100vh;
+                border-radius: 0;
+            }
+
+            body {
+                padding: 0;
+            }
+        }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background-color: white;
+            border-radius: 20px;
+            padding: 30px;
+            width: 90%;
+            max-width: 320px;
+            text-align: center;
+            position: relative;
+        }
+
+        .modal-icon {
+            width: 80px;
+            height: 80px;
+            background-color: #FFF3E0;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0 auto 20px;
+        }
+
+        .modal-icon svg {
+            width: 50px;
+            height: 50px;
+            fill: #FF9800;
+        }
+
+        .modal-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 25px;
+        }
+
+        .modal-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .modal-btn {
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            background-color: #2563EB;
+            color: white;
+        }
+
+        .modal-btn:hover {
+            background-color: #1d4ed8;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: none;
+            border: none;
+            font-size: 28px;
+            cursor: pointer;
+            color: #666;
+            line-height: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div class="header">
+            <div class="header-title">วัตถุดิบและสินค้าที่เปิดใช้งาน</div>
+        </div>
+
+        <div class="filter-section">
+            <div class="title-expiry">วันหมดอายุ</div>
+            <select class="filter-dropdown">
+                <option>ทั้งหมด</option>
+            </select>
+        </div>
+
+        <div class="content">
+            <div class="section-title">รายการทั้งหมด</div>
+            
+            <div class="summary-section">
+                <div class="summary-text">ทั้งหมด 2 รายการ</div>
+                <div class="expired-text">หมดอายุ 0 รายการ</div>
+            </div>
+
+            <div class="item-list">
+                <div class="item-card">
+                    <div class="item-header">
+                        <div class="item-title">ชื่อ : Hผงมะนาวตรากนอร์ 67 กรัม</div>
+                        <a href="#" class="delete-btn" onclick="showDeleteModal(event, 'Hผงมะนาวตรากนอร์ 67 กรัม')">🗑️ ลบข้อมูล</a>
+                    </div>
+                    <div class="item-body">
+                        <div class="expiry-badge">
+                            <div class="badge-label">หมดอายุ</div>
+                            <div class="badge-day">พฤ.</div>
+                        </div>
+                        <div class="item-details">
+                            <div class="item-detail-row">
+                                <div class="detail-label">การใช้งาน :</div>
+                                <div class="detail-value">บรรจุภัณฑ์เดิม (เปิดใช้)</div>
+                            </div>
+                            <div class="expiry-info-section">
+                                <div class="expiry-date">
+                                    <div class="expiry-date-label">วัน/เดือน/ปี หมดอายุ (จากการคำนวณ)</div>
+                                    <div class="expiry-date-value">20/11/2025</div>
+                                </div>
+                                <div class="expiry-divider"></div>
+                                <div class="expiry-time">
+                                    <div class="expiry-time-label">เวลา</div>
+                                    <div class="expiry-time-value">23:59 น.</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="item-card">
+                    <div class="item-header">
+                        <div class="item-title">ชื่อ : (น้ำตาลปังปิ้ง)หน้าตาลกรายขาวบริสุท...</div>
+                        <a href="#" class="delete-btn" onclick="showDeleteModal(event, '(เน้าตาปิงปึง)หน้าตาลกรายขาวบริสุท...')">🗑️ ลบข้อมูล</a>
+                    </div>
+                    <div class="item-body">
+                        <div class="expiry-badge blue">
+                            <div class="badge-label">หมดอายุ</div>
+                            <div class="badge-day">ศ.</div>
+                        </div>
+                        <div class="item-details">
+                            <div class="item-detail-row">
+                                <div class="detail-label">การใช้งาน :</div>
+                                <div class="detail-value">ภาชนะเตรียม (เปิดใช้)</div>
+                            </div>
+                            <div class="expiry-info-section">
+                                <div class="expiry-date">
+                                    <div class="expiry-date-label">วัน/เดือน/ปี หมดอายุ (จากการคำนวณ)</div>
+                                    <div class="expiry-date-value">28/11/2025</div>
+                                </div>
+                                <div class="expiry-divider"></div>
+                                <div class="expiry-time">
+                                    <div class="expiry-time-label">เวลา</div>
+                                    <div class="expiry-time-value">23:59 น.</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bottom-nav">
+            <a href="home.html" class="nav-item active">
+                <div class="nav-icon">🏠</div>
+                <div class="nav-label">หน้าหลัก</div>
+            </a>
+            <a href="scan.html" class="nav-item">
+                <div class="nav-icon">📷</div>
+                <div class="nav-label">สแกน</div>
+            </a>
+            <a href="setting.html" class="nav-item">
+                <div class="nav-icon">⚙️</div>
+                <div class="nav-label">ตั้งค่า</div>
+            </a>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="deleteModal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeDeleteModal()">×</button>
+            <div class="modal-icon">
+                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
+                </svg>
+            </div>
+            <div class="modal-title">ลบข้อมูล</div>
+            <div class="modal-buttons">
+                <button class="modal-btn" onclick="confirmDelete()">ใช้หมด</button>
+                <button class="modal-btn" onclick="confirmDelete()">ตัดจ่าย</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentDeleteItem = '';
+        let currentDeleteCard = null;
+
+        function showDeleteModal(event, itemName) {
+            event.preventDefault();
+            currentDeleteItem = itemName;
+            currentDeleteCard = event.target.closest('.item-card');
+            document.getElementById('deleteModal').classList.add('show');
+        }
+
+        function closeDeleteModal() {
+            document.getElementById('deleteModal').classList.remove('show');
+            currentDeleteItem = '';
+            currentDeleteCard = null;
+        }
+
+        function confirmDelete() {
+            if (currentDeleteCard) {
+                currentDeleteCard.remove();
+                updateSummary();
+            }
+            closeDeleteModal();
+        }
+
+        function updateSummary() {
+            const itemCount = document.querySelectorAll('.item-card').length;
+            document.querySelector('.summary-text').textContent = `ทั้งหมด ${itemCount} รายการ`;
+        }
+
+        document.getElementById('deleteModal').addEventListener('click', function(event) {
+            if (event.target === this) {
+                closeDeleteModal();
+            }
+        });
+    </script>
+</body>
+</html>
